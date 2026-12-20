@@ -65,3 +65,6 @@ ignore = ["E501", "B008"]
 
 [tool.setuptools.package-data]
 neuroguard = ["report/templates/*.html"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["neuroguard"]
