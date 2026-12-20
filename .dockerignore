@@ -1,0 +1,8 @@
+data
+runs
+dashboard/node_modules
+dashboard/dist
+venv
+.venv
+.git
+**/__pycache__

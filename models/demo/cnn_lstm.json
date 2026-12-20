@@ -1,0 +1,41 @@
+{
+  "model_name": "cnn_lstm",
+  "threshold": 0.45,
+  "fs": 128.0,
+  "channels": [
+    "FP1-F7",
+    "F7-T7",
+    "T7-P7",
+    "P7-O1",
+    "FP1-F3",
+    "F3-C3",
+    "C3-P3",
+    "P3-O1",
+    "FP2-F4",
+    "F4-C4",
+    "C4-P4",
+    "P4-O2",
+    "FP2-F8",
+    "F8-T8",
+    "T8-P8",
+    "P8-O2",
+    "FZ-CZ",
+    "CZ-PZ"
+  ],
+  "window_s": 4.0,
+  "alarm": {
+    "smooth_windows": 5,
+    "threshold": 0.45,
+    "consecutive": 3,
+    "refractory_s": 60,
+    "detect_tolerance_s": 30,
+    "target_fa_per_h": 1.0
+  },
+  "n_channels": 18,
+  "n_samples": 512,
+  "fp32": "cnn_lstm_fp32.onnx",
+  "int8": "cnn_lstm_int8.onnx",
+  "parity_max_abs_err": 9.5367431640625e-07,
+  "note": "Research prototype. Not a medical device.",
+  "trained_on": "synthetic EEG (neuroguard.data.synthetic) - demo only, not CHB-MIT"
+}

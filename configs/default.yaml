@@ -1,0 +1,42 @@
+# NeuroGuard default configuration. Every script reads this file; override with --config.
+paths:
+  raw_dir: data/raw/chbmit          # CHB-MIT EDF files (neuroguard-download writes here)
+  processed_dir: data/processed     # filtered, resampled signals (.npy, float16) + meta.json per patient
+  runs_dir: runs                    # training outputs, metrics, checkpoints
+  models_dir: models                # exported ONNX models
+
+signal:
+  channels: [FP1-F7, F7-T7, T7-P7, P7-O1, FP1-F3, F3-C3, C3-P3, P3-O1, FP2-F4, F4-C4,
+             C4-P4, P4-O2, FP2-F8, F8-T8, T8-P8, P8-O2, FZ-CZ, CZ-PZ]
+  bandpass: [0.5, 40.0]             # Hz
+  notch: 60.0                       # Hz (CHB-MIT was recorded in the US)
+  target_fs: 128                    # resample to 128 Hz: keeps 0.5-40 Hz, halves storage
+
+windows:
+  length_s: 4.0                     # model input = 4 s x 18 channels = 18 x 512 samples
+  train_hop_ictal_s: 1.0            # dense sampling of seizure windows (oversampling)
+  train_hop_interictal_s: 4.0
+  interictal_ratio: 10              # keep at most N interictal windows per ictal window, per patient
+  ictal_overlap: 0.5                # a window is ictal if >= 50% of it lies inside a seizure
+  postictal_exclude_s: 1800         # drop 30 min after each seizure from training negatives
+  eval_hop_s: 1.0                   # streaming / evaluation hop
+
+alarm:
+  smooth_windows: 5                 # moving average over the last N window probabilities
+  threshold: 0.5                    # tuned on validation patients during training
+  consecutive: 3                    # smoothed score must stay above threshold for N hops
+  refractory_s: 60                  # suppress repeated alarms for this long
+  detect_tolerance_s: 30            # alarm up to this long after seizure end still counts as detected
+  target_fa_per_h: 1.0              # threshold tuning: max sensitivity subject to FA/h <= target
+
+train:
+  seed: 42
+  epochs: 30
+  batch_size: 256
+  lr: 0.001
+  weight_decay: 0.0001
+  patience: 5
+  num_workers: 0                    # 0 is safest on Windows
+  amp: true
+  loss: focal                       # focal | bce (class-weighted)
+  max_folds: null                   # set e.g. 3 for a quick run

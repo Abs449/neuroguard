@@ -1,0 +1,16 @@
+# docker compose up --build   ->  dashboard on http://localhost:8080, API docs on http://localhost:8000/docs
+services:
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile.api }
+    ports: ["8000:8000"]
+    environment:
+      # Point at your exported CHB-MIT model once you have one, e.g. /app/models/cnn_lstm.json
+      NEUROGUARD_MODEL: ${NEUROGUARD_MODEL:-/app/models/demo/cnn_lstm.json}
+    volumes:
+      - ./data/processed:/data/processed:ro   # processed CHB-MIT recordings (optional)
+      - ./models:/app/models:ro
+      - ./runs:/app/runs
+  dashboard:
+    build: { context: ., dockerfile: docker/Dockerfile.dashboard }
+    ports: ["8080:80"]
+    depends_on: [api]
